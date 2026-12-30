@@ -1,0 +1,59 @@
+<!-- Shared Category Full Specifications Modal -->
+<div class="modal-backdrop" id="categoryModal">
+  <div class="glass-card modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <span class="cat-pill-tag" id="catModalBadge">Category</span>
+      <button type="button" class="icon-btn" id="closeCatModalBtn" aria-label="Close modal">✕</button>
+    </div>
+
+    <div class="modal-info-grid" style="margin-bottom:18px;">
+      <div class="prod-photo-wrap" style="height:215px; margin-bottom:0;">
+        <img id="catModalPhoto" src="/static/images/categories/softgels.jpg" alt="Category Photo" />
+      </div>
+      <div>
+        <h2 id="catModalTitle" style="font-size:1.5rem; margin-bottom:10px;">Series Title</h2>
+        <p id="catModalDesc" class="lead" style="font-size:0.94rem;"></p>
+      </div>
+    </div>
+
+    <div class="cat-modal-specs-2">
+      <div class="sim-box">
+        <span>Available Formats &amp; Sizes</span>
+        <div id="catModalFormats" style="font-size:0.88rem; color:var(--text-primary); margin-top:4px;">-</div>
+      </div>
+      <div class="sim-box">
+        <span>Packaging Options</span>
+        <div id="catModalPackaging" style="font-size:0.88rem; color:var(--text-primary); margin-top:4px;">-</div>
+      </div>
+    </div>
+
+    <div class="sim-box" style="margin-bottom:14px;">
+      <span>Key Applications &amp; Formulations</span>
+      <div id="catModalApps" style="font-size:0.88rem; color:var(--text-primary); margin-top:4px;">-</div>
+    </div>
+
+    <div class="cat-modal-specs-3">
+      <div class="sim-box">
+        <span>Order Quantity Policy</span>
+        <strong id="catModalMoq" style="font-size:0.95rem;">-</strong>
+      </div>
+      <div class="sim-box">
+        <span>Plant Line Capacity</span>
+        <strong id="catModalCap" style="font-size:0.95rem;">-</strong>
+      </div>
+      <div class="sim-box">
+        <span>Est. Lead Time</span>
+        <strong id="catModalLead" style="font-size:0.95rem;">-</strong>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{{ url_for('main.configurator') }}" id="catModalQuoteLink" class="btn btn-primary" style="flex:1;">
+        Request Private Label Quote →
+      </a>
+      <a href="https://wa.me/{{ company.phone_raw }}" id="catModalWaLink" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="flex:1;">
+        Order on WhatsApp →
+      </a>
+    </div>
+  </div>
+</div>

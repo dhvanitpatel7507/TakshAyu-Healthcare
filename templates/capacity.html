@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Production Capacity — TakshAyu Healthcare{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:44px;">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">REAL-TIME PLANT TELEMETRY · BAKROL, AHMEDABAD</div>
+      <h2>Industrial Scale <span class="text-gradient">Production Capacity</span></h2>
+      <p class="lead">
+        Select a production line and simulate your batch volume to compute real manufacturing runtime, 8-hour shifts, and turnaround at our WHO-GMP &amp; FSSAI approved facility.
+      </p>
+    </div>
+
+    <div class="sim-grid">
+      <div class="capacity-cards">
+        {% for cap in company.capacity %}
+        <div class="glass-card cap-stat {% if loop.first %}active{% endif %}"
+             data-line="{{ cap.id }}"
+             data-rate="{{ cap.rate }}"
+             data-label="{{ cap.label }}">
+          <span class="badge badge-gold">{{ cap.label }}</span>
+          <div class="cap-rate">{{ "{:,}".format(cap.rate) }}</div>
+          <div class="cap-unit">{{ cap.unit }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="glass-card sim-panel">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 id="simLineTitle">Tablet Line Simulation</h3>
+            <span class="badge" id="simQtyDisplay">100,000 Units</span>
+          </div>
+          <p class="lead" style="font-size:0.9rem; margin-bottom:18px;">
+            Adjust target batch volume to estimate machine run-time, 8-hour shifts, and QA/QC release timeline.
+          </p>
+          <input type="range" id="simSlider" class="range-slider" min="500" max="1000000" step="500" value="100000" />
+        </div>
+
+        <div class="sim-outputs">
+          <div class="sim-box">
+            <span>Run Time</span>
+            <strong id="simHours">1.00 hrs</strong>
+          </div>
+          <div class="sim-box">
+            <span>8-Hr Shifts</span>
+            <strong id="simShifts">0.13</strong>
+          </div>
+          <div class="sim-box">
+            <span>Turnaround</span>
+            <strong id="simDays">14 days</strong>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="{{ url_for('main.configurator') }}" class="btn btn-primary">Reserve Production Slot →</a>
+          <button type="button" class="btn btn-outline" id="simRecalcBtn">Sync Live API</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:12px;">
+  <div class="container split-grid">
+    <div>
+      <img src="{{ company.cleanroom_image }}"
+           alt="{{ company.name }} WHO-GMP Certified Manufacturing Plant"
+           class="cleanroom-img" />
+    </div>
+    <div class="values-stack">
+      <div class="glass-card value-card">
+        <h3>Automated Tablet &amp; Capsule Lines</h3>
+        <p style="color:var(--text-secondary); font-size:0.92rem;">
+          High-speed rotary compression delivering 100,000 tablets/hour and automated capsule filling at 60,000 capsules/hour with inline check-weighing and metal detection.
+        </p>
+      </div>
+      <div class="glass-card value-card">
+        <h3>Closed-Loop Liquid &amp; Powder Blending</h3>
+        <p style="color:var(--text-secondary); font-size:0.92rem;">
+          SS-316 syrup processing capable of 20,000 bottles/day alongside homogeneous powder blending suites delivering 3 tons/day for clinical and sports nutrition.
+        </p>
+      </div>
+      <div class="glass-card value-card">
+        <h3>Certified Quality Infrastructure</h3>
+        <p style="color:var(--text-secondary); font-size:0.92rem;">
+          Every batch undergoes in-house QC validation under ISO 9001:2015, WHO-GMP, HACCP, DGFT IEC, and FSSAI compliance protocols.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

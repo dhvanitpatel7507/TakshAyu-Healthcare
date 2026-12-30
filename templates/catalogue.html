@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Products — TakshAyu Healthcare{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:44px;">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">CONTRACT MANUFACTURING PRODUCTS</div>
+      <h2>Our <span class="text-gradient">Products</span></h2>
+      <p class="lead">
+        Explore all TakshAyu Healthcare dosage products — Softgel Capsules, Tablets, Hard Gelatin &amp; HPMC Capsules, Gummies, Syrups, Powders, and Effervescents with packaging specs and plant capacity.
+      </p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="glass-card filter-bar">
+      <span id="categoryCountLabel" style="font-family:var(--font-mono); font-size:0.86rem; color:var(--text-secondary);">
+        Showing {{ product_categories | length }} Products
+      </span>
+      <input type="search" id="categorySearch" placeholder="Search Softgel, Tablets, Capsules, Gummies, Packaging..." style="max-width:380px;" />
+    </div>
+
+    <!-- Pure Product Category Cards Grid -->
+    <div class="category-photo-grid" id="categoryGrid">
+      {% for cat in product_categories %}
+      <article class="glass-card category-photo-card">
+        <div class="cat-thumb-wrap">
+          <img src="{{ cat.image_url }}" alt="{{ cat.name }}" loading="lazy" />
+        </div>
+        <div class="cat-body">
+          <span class="cat-pill-tag">{{ cat.name }}</span>
+          <h3>{{ cat.series_title }}</h3>
+          <p class="cat-desc">{{ cat.description }}</p>
+          <div class="cat-pack-line">
+            <span>📦</span>
+            <span><strong>Packaging:</strong> {{ cat.packaging }}</span>
+          </div>
+          <div class="cat-actions">
+            <button type="button" class="btn btn-outline btn-sm cat-info-btn" data-category="{{ cat | tojson | forceescape }}" style="flex:1;">
+              Full Specifications
+            </button>
+            <a href="{{ url_for('main.configurator') }}?dosage={{ cat.name | urlencode }}" class="btn btn-primary btn-sm" style="flex:1;">
+              Request Quote
+            </a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% include "_category_modal.html" %}
+{% endblock %}

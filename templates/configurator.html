@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}Private Label Formulation Lab — TakshAyu Healthcare{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:44px;">
+  <div class="container">
+    <div class="section-header" style="max-width:none;">
+      <div class="eyebrow">AI-GUIDED PRIVATE LABEL CONFIGURATOR</div>
+      <h2>Design Your <span class="text-gradient">Custom Formulation</span></h2>
+      <p class="lead">
+        Configure dosage format, therapeutic category, active ingredients, and batch volume. Your specification is registered instantly with a unique Reference ID for your R&amp;D and quotation desk.
+      </p>
+    </div>
+
+    <div class="sim-grid config-grid">
+      <!-- Formulation Builder Form -->
+      <div class="glass-card" style="padding:28px;">
+        <h3 style="margin-bottom:18px;">Formulation Specification Builder</h3>
+        <form id="quoteBuilderForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="qDosage">1. Dosage Format *</label>
+            <select id="qDosage" name="dosage_form" required>
+              {% for df in dosage_forms %}
+              <option value="{{ df.name }}" data-lead="{{ df.lead_days }}">{{ df.name }} (Flexible Qty)</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="qRange">2. Therapeutic Range *</label>
+            <select id="qRange" name="range_name" required>
+              {% for r in ranges %}
+              <option value="{{ r.name }}">{{ r.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="qCategory">3. Health Category / Base Product</label>
+            <input id="qCategory" name="target_category" type="text" placeholder="e.g. Immune Support, Whey Isolate, Vitamin C" />
+          </div>
+
+          <div class="field">
+            <label for="qBatch">4. Target Batch Volume * <span style="font-weight:400; color:var(--text-muted);">(No strict minimum — even &lt;1,000 negotiable)</span></label>
+            <input id="qBatch" name="batch_size" type="number" min="1" step="1" value="1000" required />
+          </div>
+
+          <div class="field">
+            <label for="qUnit">Batch Unit</label>
+            <select id="qUnit" name="batch_unit">
+              <option value="Tablets">Tablets</option>
+              <option value="Capsules">Capsules</option>
+              <option value="Bottles">Bottles</option>
+              <option value="Kg">Kilograms (Kg)</option>
+              <option value="Tubes">Effervescent Tubes</option>
+              <option value="Units">Units / Jars</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="qPack">5. Packaging Architecture</label>
+            <select id="qPack" name="packaging_type">
+              <option value="HDPE Bottle + Custom Label">HDPE Bottle + Custom Label</option>
+              <option value="10x10 Alu-Alu / Blister Box">10x10 Alu-Alu / Blister Box</option>
+              <option value="20-Tab Moisture-Lock Tube">20-Tab Moisture-Lock Tube</option>
+              <option value="Amber PET / Glass Syrup Bottle">Amber PET / Glass Syrup Bottle</option>
+              <option value="Protein Tin / Metallic Pouch">Protein Tin / Metallic Pouch</option>
+              <option value="Single-Serve Sachet Box">Single-Serve Sachet Box</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="qActives">6. Active Ingredients (comma-separated)</label>
+            <input id="qActives" name="active_ingredients" type="text"
+                   placeholder="e.g. Vitamin C 500mg, Zinc 10mg, Elderberry Extract, Vitamin D3" />
+          </div>
+
+          <div class="field">
+            <label for="qCompany">Brand / Company Name *</label>
+            <input id="qCompany" name="company_name" type="text" placeholder="Your Nutrition Brand" required />
+          </div>
+
+          <div class="field">
+            <label for="qContact">Contact Person *</label>
+            <input id="qContact" name="contact_name" type="text" placeholder="Your Name" required />
+          </div>
+
+          <div class="field">
+            <label for="qEmail">Business Email *</label>
+            <input id="qEmail" name="email" type="email" placeholder="founder@brand.com" required />
+          </div>
+
+          <div class="field">
+            <label for="qPhone">Phone / WhatsApp (10 Digits) *</label>
+            <input id="qPhone"
+                   name="phone"
+                   type="tel"
+                   inputmode="numeric"
+                   maxlength="10"
+                   minlength="10"
+                   pattern="[0-9]{10}"
+                   autocomplete="tel-national"
+                   title="Enter a valid 10-digit phone number (digits 0-9 only)"
+                   placeholder="10-digit mobile number"
+                   required />
+          </div>
+
+          <div class="field full">
+            <label for="qNotes">Flavor, Color &amp; Branding Notes</label>
+            <textarea id="qNotes" name="custom_notes" rows="3" placeholder="Specify vegan HPMC shell, sugar-free profile, flavor, or custom artwork needs..."></textarea>
+          </div>
+
+          <!-- Red Validation Alert Banner with OK button -->
+          <div class="wizard-error-banner field full" id="quoteErrorBanner" role="alert" style="margin-top:0; flex-direction:row;">
+            <span id="quoteErrorText">⚠ Please fill in all required details before submitting.</span>
+            <button type="button" class="btn btn-sm" id="quoteErrorOkBtn" style="background:var(--danger); color:#fff; padding:5px 14px; flex-shrink:0;">OK</button>
+          </div>
+
+          <div class="field full">
+            <button type="submit" class="btn btn-primary" style="width:100%;">
+              Generate Spec Sheet &amp; Submit Quote →
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Interactive White-Label Bottle & Packaging Mockup Studio -->
+      <div class="glass-card mockup-studio-card" id="mockupStudioCard">
+        <div style="margin-bottom:18px;">
+          <span class="badge badge-gold" style="margin-bottom:8px;">3D / 2D WHITE-LABEL STUDIO</span>
+          <h3 style="font-size:1.45rem; margin-bottom:4px;">Interactive Packaging Mockup Preview</h3>
+          <p style="font-size:0.88rem; color:var(--text-secondary);">
+            Preview your own brand name, custom logo, label palette, and container finish in real time before submitting.
+          </p>
+        </div>
+
+        <div class="mockup-studio-grid">
+          <!-- Left: Interactive 3D Stage -->
+          <div class="mockup-stage-panel">
+            <div class="mockup-type-pills" role="tablist" aria-label="Packaging Format">
+              <button type="button" class="pill-btn mk-model-btn active" data-model="bottle">HDPE Bottle</button>
+              <button type="button" class="pill-btn mk-model-btn" data-model="gummy_jar">Gummy Jar</button>
+              <button type="button" class="pill-btn mk-model-btn" data-model="tube">Effervescent Tube</button>
+              <button type="button" class="pill-btn mk-model-btn" data-model="blister_box">Blister Box</button>
+            </div>
+
+            <div class="mockup-type-pills" id="mkGummyShapeBar" style="display:none; align-items:center;" aria-label="Gummy Shape">
+              <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--brand-gold); margin-right:4px;">GUMMY SHAPE:</span>
+              <button type="button" class="pill-btn mk-shape-btn active" data-shape="bear">🐻 Bear Shape</button>
+              <button type="button" class="pill-btn mk-shape-btn" data-shape="dome">🟠 Dome Shape</button>
+            </div>
+
+            <div class="mockup-stage" id="mockupStage">
+              <div class="mockup-tilt-layer" id="mockupTiltLayer">
+                <div class="mockup-canvas-wrap">
+                  <img id="mockupBaseImg" src="/static/images/mockups/blank_bottle_hd.jpg" alt="Unbranded Packaging Studio Base" />
+                  <svg id="mockupSvg" viewBox="0 0 500 500" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Live White-Label Packaging Preview"></svg>
+                </div>
+              </div>
+              <div class="mockup-stage-hint">Move cursor over pack or adjust 3D angle</div>
+            </div>
+
+            <div class="mockup-angle-bar">
+              <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">3D ANGLE</span>
+              <input type="range" id="mkAngleSlider" min="-22" max="22" value="0" aria-label="3D Angle" />
+              <button type="button" id="mkResetAngleBtn" class="pill-btn" style="padding:3px 10px; font-size:0.72rem;">Reset</button>
+            </div>
+          </div>
+
+          <!-- Right: Live Label & Finish Controls -->
+          <div class="mockup-controls-panel">
+            <div class="form-grid">
+              <div class="field">
+                <label for="mkBrandName">Your Brand Name on Label</label>
+                <input id="mkBrandName" type="text" maxlength="22" placeholder="e.g. VITAURA LABS" value="YOUR BRAND" />
+              </div>
+              <div class="field">
+                <label for="mkProductTitle">Product Headline</label>
+                <input id="mkProductTitle" type="text" maxlength="28" placeholder="e.g. Daily Multivitamin" value="Immune Support" />
+              </div>
+              <div class="field">
+                <label for="mkSubtitle">Pack Spec / Claim</label>
+                <input id="mkSubtitle" type="text" maxlength="32" placeholder="e.g. 60 Vegan Capsules" value="60 Capsules · GMP Quality" />
+              </div>
+              <div class="field">
+                <label for="mkActivesLine">Key Ingredients Strip</label>
+                <input id="mkActivesLine" type="text" maxlength="46" placeholder="e.g. Vitamin C 500mg · Zinc · D3" value="Vitamin C · Zinc · D3" />
+              </div>
+
+              <div class="field full">
+                <label for="mkLogoUpload">Upload Brand Logo (PNG, JPG, SVG)</label>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <input id="mkLogoUpload" type="file" accept="image/*" style="flex:1; min-width:190px;" />
+                  <button type="button" id="mkClearLogoBtn" class="btn btn-outline btn-sm" style="display:none;">Remove Logo</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Container Finish</label>
+                <div class="mk-chip-row">
+                  <button type="button" class="pill-btn mk-finish-btn active" data-finish="obsidian">Obsidian Dark</button>
+                  <button type="button" class="pill-btn mk-finish-btn" data-finish="amber">Amber Gold</button>
+                  <button type="button" class="pill-btn mk-finish-btn" data-finish="clinical">Clinical White</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Label Accent Color</label>
+                <div class="mk-color-row">
+                  <button type="button" class="mk-swatch active" data-color="#26b0c4" style="background:#26b0c4;" title="Bio Cyan"></button>
+                  <button type="button" class="mk-swatch" data-color="#d4a24c" style="background:#d4a24c;" title="Champagne Gold"></button>
+                  <button type="button" class="mk-swatch" data-color="#22b58b" style="background:#22b58b;" title="Herbal Emerald"></button>
+                  <button type="button" class="mk-swatch" data-color="#e1485b" style="background:#e1485b;" title="Sport Crimson"></button>
+                  <button type="button" class="mk-swatch" data-color="#7c5cff" style="background:#7c5cff;" title="Nootropic Violet"></button>
+                  <input type="color" id="mkCustomColor" value="#26b0c4" title="Custom Label Color" class="mk-color-picker" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Blueprint Preview -->
+      <div style="display:grid; gap:20px;">
+        <div class="glass-card" style="padding:24px;" id="blueprintCard">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span class="badge">LIVE BLUEPRINT</span>
+            <span style="font-family:var(--font-mono); font-size:0.76rem; color:var(--brand-gold);">WHO-GMP / FSSAI</span>
+          </div>
+          <h3 id="bpDosageTitle" style="margin-bottom:6px;">Tablet Formulation</h3>
+          <p id="bpMeta" style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:16px;">
+            Nutraceuticals Range · 50,000 Units
+          </p>
+
+          <div class="sim-outputs sim-outputs-two">
+            <div class="sim-box">
+              <span>Est. Lead Time</span>
+              <strong id="bpLead">18 Days</strong>
+            </div>
+            <div class="sim-box">
+              <span>QA / CoA</span>
+              <strong>Included</strong>
+            </div>
+          </div>
+
+          <div id="quoteResultBox" style="display:none; padding:16px; border-radius:12px; background:rgba(34, 211, 167, 0.12); border:1px solid var(--success); margin-top:14px;">
+            <div style="font-family:var(--font-mono); font-size:0.76rem; color:var(--success);">SPECIFICATION REGISTERED</div>
+            <h4 style="margin:4px 0;">Reference ID: <span id="savedRefId" style="color:var(--brand-neon);">TAH-2026-0000</span></h4>
+            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:10px;">
+              Save this Reference ID for direct communication with our R&amp;D and WhatsApp order desk.
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm no-print" onclick="window.print()">Print Spec Sheet</button>
+              <a href="https://wa.me/{{ company.phone_raw }}" id="quoteWaBtn" data-wa-phone="{{ company.phone_raw }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm no-print">Order on WhatsApp →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

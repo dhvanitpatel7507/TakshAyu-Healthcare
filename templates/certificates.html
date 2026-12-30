@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Certificates &amp; Quality Compliance — TakshAyu Healthcare{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:44px;">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">QUALITY &amp; REGULATORY COMPLIANCE</div>
+      <h2>Certified Global <span class="text-gradient">Manufacturing Standards</span></h2>
+      <p class="lead">
+        All TakshAyu Healthcare formulations are manufactured under strict quality management systems certified to international food safety, pharmaceutical GMP, and FSSAI guidelines at our Ahmedabad facility.
+      </p>
+    </div>
+
+    <!-- Live Auto-Scrolling Certificate Seal Carousel -->
+    <div class="cert-marquee-wrap" aria-label="Live Accredited Certificates">
+      <div class="cert-marquee-track">
+        {% for loop_pass in [1, 2] %}
+          {% for cert in company.certifications %}
+          {% if cert.doc_url %}
+          <a href="{{ cert.doc_url }}" target="_blank" rel="noopener noreferrer" class="cert-seal-card" title="View Original {{ cert.code }} Certificate">
+          {% else %}
+          <a href="#cert-{{ cert.code | lower | replace(':', '-') | replace(' ', '-') }}" class="cert-seal-card">
+          {% endif %}
+            <img src="{{ cert.logo }}" alt="{{ cert.label }}" class="cert-seal-img" />
+            <div class="cert-seal-label">{{ cert.label }}</div>
+          </a>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Detailed Accredited Certification Cards -->
+    <div class="cert-vault-grid" style="margin-top:28px; margin-bottom:44px;">
+      {% for cert in company.certifications %}
+      {% if cert.doc_url %}
+      <a href="{{ cert.doc_url }}"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="glass-card cert-vault-card cert-clickable"
+         id="cert-{{ cert.code | lower | replace(':', '-') | replace(' ', '-') }}"
+         title="Open Original {{ cert.code }} Document">
+      {% else %}
+      <div class="glass-card cert-vault-card" id="cert-{{ cert.code | lower | replace(':', '-') | replace(' ', '-') }}">
+      {% endif %}
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <img src="{{ cert.logo }}" alt="{{ cert.code }}" style="width:62px; height:62px;" />
+          <span class="badge badge-gold">VERIFIED</span>
+        </div>
+        <div>
+          <h3 style="font-size:1.18rem; color:var(--brand-cyan); margin-bottom:4px;">{{ cert.code }}</h3>
+          {% if cert.cert_no %}
+          <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--brand-gold); margin-bottom:6px;">{{ cert.cert_no }}</div>
+          {% endif %}
+          <h4 style="font-size:0.95rem; margin-bottom:8px;">{{ cert.title }}</h4>
+          <p style="font-size:0.86rem; color:var(--text-secondary);">{{ cert.desc }}</p>
+        </div>
+      {% if cert.doc_url %}
+      </a>
+      {% else %}
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="section-header" style="margin-bottom:28px;">
+      <div class="eyebrow">QUALITY ASSURANCE PROTOCOLS</div>
+      <h2>Batch-by-Batch <span class="text-gradient">Compliance Architecture</span></h2>
+    </div>
+
+    <div class="products-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+      <div class="glass-card pillar-card">
+        <div class="pillar-top">
+          <h3 style="font-size:1.1rem;">Raw Material Verification</h3>
+          <span class="pillar-num">QC · 01</span>
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.9rem;">
+          Every incoming API, vitamin premix, botanical extract, and excipient is quarantined and assayed for purity and potency prior to release into production.
+        </p>
+      </div>
+      <div class="glass-card pillar-card">
+        <div class="pillar-top">
+          <h3 style="font-size:1.1rem;">Cleanroom HVAC &amp; Hygiene</h3>
+          <span class="pillar-num">QC · 02</span>
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.9rem;">
+          Controlled temperature, differential pressure, and low-humidity zones (&lt;20% RH for effervescents) safeguard stability and prevent cross-contamination.
+        </p>
+      </div>
+      <div class="glass-card pillar-card">
+        <div class="pillar-top">
+          <h3 style="font-size:1.1rem;">CoA &amp; Full Traceability</h3>
+          <span class="pillar-num">QC · 03</span>
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.9rem;">
+          Finished goods ship with signed Certificate of Analysis (CoA), Batch Manufacturing Records (BMR), and FSSAI label compliance verification.
+        </p>
+      </div>
+    </div>
+
+    <div class="glass-card" style="padding:28px; margin-top:36px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;">
+      <div>
+        <h3 style="margin-bottom:4px;">Need Copies of Plant Certificates or Sample CoA?</h3>
+        <p style="color:var(--text-secondary); font-size:0.92rem;">
+          Connect with our regulatory &amp; QA desk in Ahmedabad for B2B onboarding documentation.
+        </p>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="{{ url_for('main.capacity') }}" class="btn btn-outline btn-sm">Inspect Plant Capacity →</a>
+        <a href="{{ url_for('main.contact') }}" class="btn btn-primary btn-sm">Request QA Dossier →</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

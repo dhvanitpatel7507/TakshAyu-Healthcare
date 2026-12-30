@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- ================= HERO SECTION ================= -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow">{{ company.hero_eyebrow }}</div>
+      <h1 class="hero-title">
+        {{ company.tagline_prefix }} <span class="text-gradient">{{ company.tagline_highlight }}</span>
+      </h1>
+      <p class="hero-desc">
+        {{ company.sub_tagline }} Backed by {{ company.experience_years }} years of operational excellence in futuristic nutraceuticals, sports nutrition, effervescent tablets, and private-label solutions.
+      </p>
+      <div class="hero-cta">
+        <a href="{{ url_for('main.catalogue') }}" class="btn btn-primary">
+          Explore Products →
+        </a>
+        <a href="{{ url_for('main.download_catalog') }}" class="btn btn-catalog" download>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download Brochure Catalog
+        </a>
+        <a href="{{ url_for('main.configurator') }}" class="btn btn-outline">
+          Build Custom Formulation
+        </a>
+      </div>
+      <div class="cert-strip">
+        {% for cert in company.certifications %}
+        <a href="{{ cert.doc_url or url_for('main.certificates') }}"
+           {% if cert.doc_url %}target="_blank" rel="noopener noreferrer"{% endif %}
+           class="cert-chip"
+           title="{{ cert.title }}{% if cert.doc_url %} — Click to open original PDF{% endif %}">
+          <span class="dot"></span> {{ cert.code }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="holo-frame">
+        <img src="{{ company.hero_image }}" alt="{{ company.name }} Hero Visual" />
+        <div class="holo-hud">
+          {% for cap in company.capacity[:3] %}
+          <div class="hud-metric">
+            <strong>{{ "{:,}".format(cap.rate) }}</strong>
+            <span>{{ cap.label }} ({{ cap.unit }})</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INTERACTIVE 5-STEP TURNKEY PIPELINE ================= -->
+<section class="section" style="padding-top:24px;">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">CONCEPT TO SHELF-READY BRAND</div>
+      <h2>5-Step Turnkey <span class="text-gradient">Manufacturing Pipeline</span></h2>
+      <p class="lead">
+        Click any stage to inspect deliverables, regulatory milestones, and how TakshAyu takes your nutrition brand from R&amp;D formula to market launch.
+      </p>
+    </div>
+
+    <div class="pipeline-steps" id="pipelineDataHost" data-pipeline="{{ company.pipeline | tojson | forceescape }}">
+      {% for st in company.pipeline %}
+      <button type="button" class="pipe-step {% if loop.first %}active{% endif %}" data-pipe="{{ st.step }}">
+        <span class="pipe-num">STAGE 0{{ st.step }}</span>
+        <h4>{{ st.short_title }}</h4>
+        <span>{{ st.short_sub }}</span>
+      </button>
+      {% endfor %}
+    </div>
+
+    {% set p0 = company.pipeline[0] %}
+    <div class="glass-card pipe-detail-hud">
+      <div>
+        <span class="badge" id="pipeStageBadge" style="margin-bottom:8px;">{{ p0.badge }}</span>
+        <h3 id="pipeTitle" style="font-size:1.35rem; margin-bottom:6px;">{{ p0.title }}</h3>
+        <p id="pipeDesc" class="lead" style="font-size:0.94rem;">{{ p0.desc }}</p>
+      </div>
+      <div style="display:grid; gap:10px;">
+        <div class="sim-box">
+          <span>Deliverables</span>
+          <strong id="pipeDeliverable" style="font-size:0.95rem;">{{ p0.deliverable }}</strong>
+        </div>
+        <a href="{{ url_for('main.configurator') }}" class="btn btn-primary btn-sm">Start in Formulation Lab →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXECUTIVE CLEANROOM BENTO & CORE VALUES ================= -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">PRIVATE LABELLING &amp; CORE ETHOS</div>
+      <h2>Precision Cleanroom <span class="text-gradient">Built on Trust</span></h2>
+      <p class="lead">
+        Whether launching a D2C nutrition startup or scaling a global distribution network, our Bakrol plant unites pharmaceutical rigor with agile branding.
+      </p>
+    </div>
+
+    <div class="bento-showcase">
+      <div class="bento-media-card">
+        <img src="{{ company.cleanroom_image }}"
+             alt="{{ company.name }} WHO-GMP Certified Cleanroom Facility" />
+        <div class="bento-overlay">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;">
+            <span class="badge badge-gold">AHMEDABAD MANUFACTURING HUB</span>
+            <span class="badge" style="background:rgba(59,186,195,0.18); color:#eef7fa; border-color:rgba(59,186,195,0.45);">FOUNDER: {{ company.founder | upper }}</span>
+          </div>
+          <p style="font-style:italic; font-size:1rem; margin-bottom:10px; color:#eef7fa;">
+            “{{ company.quote }}”
+          </p>
+          <div style="display:flex; gap:18px; flex-wrap:wrap; font-family:var(--font-mono); font-size:0.76rem; color:#3bbac3;">
+            {% for cap in company.capacity %}
+            <span>● {{ "{:,}".format(cap.rate) }} {{ cap.unit }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-pillars">
+        {% for pil in company.pillars %}
+        <div class="glass-card pillar-card">
+          <div class="pillar-top">
+            <h3 style="font-size:1.15rem;">{{ pil.title }}</h3>
+            <span class="pillar-num">{{ pil.num }}</span>
+          </div>
+          <p style="color:var(--text-secondary); font-size:0.92rem;">{{ pil.desc }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOT PRODUCTS SECTION ================= -->
+<section class="section" style="padding-top: 12px;" id="hot-products">
+  <div class="container">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:32px;">
+      <div class="section-header" style="margin-bottom:0;">
+        <div class="eyebrow">HIGH-DEMAND WHITE-LABEL PACKAGING · READY FORMULATIONS</div>
+        <h2>Hot <span class="text-gradient">Products</span></h2>
+        <p class="lead">
+          Fast-moving nutraceutical &amp; wellness formulations complete with white-label packaging ready for your brand name and logo.
+        </p>
+      </div>
+      <a href="{{ url_for('main.catalogue') }}" class="btn btn-outline">Explore All {{ product_categories | length }} Product Lines →</a>
+    </div>
+
+    <div class="hot-products-grid">
+      {% for hp in company.hot_products %}
+      <article class="glass-card hot-product-card">
+        <div class="hot-thumb-wrap">
+          <img src="{{ hp.image }}" alt="{{ hp.name }}" loading="lazy" />
+          <span class="hot-format-pill">{{ hp.dosage }}</span>
+        </div>
+        <div class="hot-card-body">
+          <h3 class="hot-card-title">{{ hp.name }}</h3>
+          <div class="hot-card-meta">
+            <span>{{ hp.pack }}</span>
+            <a href="{{ url_for('main.configurator') }}?dosage={{ hp.dosage | urlencode }}&product={{ hp.name | urlencode }}"
+               class="hot-quote-link">
+              Customize →
+            </a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div style="text-align:center; margin-top:32px;">
+      <a href="{{ url_for('main.catalogue') }}" class="btn btn-primary">
+        Browse All {{ product_categories | length }} Product Categories →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FULL-SITE EXPLORATION LAUNCHPAD ================= -->
+<section class="section" style="padding-top: 12px;">
+  <div class="container">
+    <div class="launchpad-banner">
+      <div>
+        <div class="eyebrow" style="color:#32e0f0; border-color:rgba(50,224,240,0.4);">EXPLORE TAKSHAYU PLATFORM</div>
+        <h2 style="color:#ffffff; margin-bottom:10px;">Navigate Our Complete <span style="color:#32e0f0;">Manufacturing Ecosystem</span></h2>
+        <p style="color:#b8d0dc; font-size:0.98rem;">
+          Inspect all 12 dosage lines, simulate your batch run-time on our live plant calculator, build a custom private-label formula, or reach our Ahmedabad team directly.
+        </p>
+      </div>
+
+      <div class="launchpad-links">
+        <a href="{{ url_for('main.catalogue') }}" class="launch-tile">
+          <span>01 · 12 LINES</span>
+          <strong>Explore All Products →</strong>
+        </a>
+        <a href="{{ url_for('main.configurator') }}" class="launch-tile">
+          <span>02 · R&amp;D LAB</span>
+          <strong>Formulation Lab →</strong>
+        </a>
+        <a href="{{ url_for('main.capacity') }}" class="launch-tile">
+          <span>03 · TELEMETRY</span>
+          <strong>Plant Capacity →</strong>
+        </a>
+        <a href="{{ url_for('main.certificates') }}" class="launch-tile">
+          <span>04 · COMPLIANCE</span>
+          <strong>Certificates →</strong>
+        </a>
+        <a href="{{ url_for('main.contact') }}" class="launch-tile">
+          <span>05 · AHMEDABAD</span>
+          <strong>Contact Desk →</strong>
+        </a>
+        <a href="{{ url_for('main.download_catalog') }}" class="launch-tile" download>
+          <span>06 · BROCHURE PDF</span>
+          <strong>Download Catalog ↓</strong>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include "_category_modal.html" %}
+{% endblock %}

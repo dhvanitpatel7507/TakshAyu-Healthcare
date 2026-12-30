@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us — TakshAyu Healthcare{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:32px;">
+  <div class="container split-grid contact-split">
+    <!-- Left Column: Direct Details + Live Product Q&A Chat -->
+    <div>
+      <div class="eyebrow">CONNECT WITH TAKSHAYU HEALTHCARE</div>
+      <h2>Interactive <span class="text-gradient">Partnership &amp; Product</span> Desk</h2>
+      <p class="lead" style="margin-bottom:18px;">
+        Answer 4 quick interactive steps on the right to specify your products, packaging, and batch size — or ask our AI Product Q&amp;A assistant right below.
+      </p>
+
+      <!-- Instant AI Product Q&A Chat Helper (Top Position) -->
+      <div class="glass-card qa-chat-box" style="margin-top:0; margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:32px; height:32px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(135deg, var(--brand-teal), var(--brand-cyan)); color:#fff; font-weight:700; font-size:0.82rem;">AI</div>
+            <div>
+              <h4 style="font-size:1rem; line-height:1.15;">TakshAyu AI Product Assistant</h4>
+              <span style="font-size:0.74rem; color:var(--text-muted);">Ask anything in plain language</span>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="badge">● AI Ready</span>
+            <button type="button" id="qaResetBtn" class="pill-btn" style="padding:4px 10px; font-size:0.74rem;" title="Clear chat">Reset</button>
+          </div>
+        </div>
+
+        <div class="qa-messages" id="qaMessages">
+          <div class="qa-msg bot">
+            Hello! I'm your <strong>TakshAyu AI Specialist</strong>. Ask me naturally about any product (<em>Softgels, Tablets, Gummies, Syrups, Powders, Effervescents</em>), <strong>low/trial quantities (&lt;1,000)</strong>, packaging, samples, or certificates.
+          </div>
+        </div>
+
+        <div class="qa-chips" id="qaSuggestions">
+          <button type="button" class="pill-btn qa-chip" data-q="Tell me about Softgels, Tablets and Gummies">Products &amp; Formats</button>
+          <button type="button" class="pill-btn qa-chip" data-q="Can I order less than 1000 tablets?">Order &lt; 1,000 Units</button>
+          <button type="button" class="pill-btn qa-chip" data-q="What packaging options do you offer?">Packaging</button>
+          <button type="button" class="pill-btn qa-chip" data-q="What is your sample and R&D policy?">Samples &amp; R&amp;D</button>
+        </div>
+
+        <form id="qaChatForm" style="display:flex; gap:8px;">
+          <input type="text" id="qaInput" placeholder="Ask e.g. 'Can I order 500 gummies with custom bottle?'..." required />
+          <button type="submit" class="btn btn-primary btn-sm">Ask AI</button>
+        </form>
+      </div>
+
+      <div class="values-stack">
+        <div class="glass-card value-card">
+          <h3>Manufacturing Facility</h3>
+          <p style="color:var(--text-secondary); font-size:0.9rem;">{{ company.factory_address }}</p>
+        </div>
+        <div class="glass-card value-card">
+          <h3>Corporate Office &amp; Direct Desk</h3>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:12px;">
+            <strong>Founder:</strong> {{ company.founder }}<br />
+            {{ company.office_address }}<br />
+            Email: <a href="mailto:{{ company.email }}" style="color:var(--brand-cyan); font-weight:600;">{{ company.email }}</a><br />
+            Phone / WhatsApp: <a href="tel:+{{ company.phone_raw }}" style="color:var(--brand-cyan); font-weight:600;">{{ company.phone }}</a>
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="https://wa.me/{{ company.phone_raw }}?text=Hello%20TakshAyu%20Healthcare%2C%20I%20want%20to%20place%20an%20order."
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-whatsapp btn-sm">
+              Order on WhatsApp →
+            </a>
+            <a href="tel:+{{ company.phone_raw }}" class="btn btn-outline btn-sm">Call {{ company.phone }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: 4-Step Wizard + Compact Google Maps Card -->
+    <div class="contact-right-stack">
+    <div class="glass-card wizard-card">
+      <div class="wizard-progress" id="wizardProgress">
+        <div class="wizard-bar active" data-bar="1"></div>
+        <div class="wizard-bar" data-bar="2"></div>
+        <div class="wizard-bar" data-bar="3"></div>
+        <div class="wizard-bar" data-bar="4"></div>
+      </div>
+
+      <!-- STEP 01: MANUFACTURING SERVICE -->
+      <div class="wizard-step" data-step="1">
+        <div class="step-eyebrow">STEP 01 · MANUFACTURING SERVICE</div>
+        <h3 style="font-size:1.7rem; margin-bottom:12px;">How would you like to partner with us?</h3>
+        <div class="selected-pill" id="step1Counter">0 selected</div>
+        <p class="lead" style="font-size:0.94rem;">Click one or more manufacturing models below to select them.</p>
+
+        <div class="choice-grid">
+          <button type="button" class="choice-card" data-group="services" data-value="White Label Manufacturing">
+            <div class="choice-icon">📦</div>
+            <div>
+              <div class="choice-title">White Label Manufacturing</div>
+              <div class="choice-desc">Market-ready formulations manufactured under your brand name.</div>
+            </div>
+            <span class="choice-check">✓</span>
+          </button>
+
+          <button type="button" class="choice-card" data-group="services" data-value="Third-Party Manufacturing">
+            <div class="choice-icon">🏭</div>
+            <div>
+              <div class="choice-title">Third-Party Manufacturing</div>
+              <div class="choice-desc">Reliable, scalable third-party production backed by WHO-GMP &amp; FSSAI.</div>
+            </div>
+            <span class="choice-check">✓</span>
+          </button>
+
+          <button type="button" class="choice-card" data-group="services" data-value="Custom R&D Formulation">
+            <div class="choice-icon">🧪</div>
+            <div>
+              <div class="choice-title">Custom R&amp;D Formulation</div>
+              <div class="choice-desc">Bespoke ingredient blends engineered by our nutraceutical chemists.</div>
+            </div>
+            <span class="choice-check">✓</span>
+          </button>
+
+          <button type="button" class="choice-card" data-group="services" data-value="Private Label & Export">
+            <div class="choice-icon">🌐</div>
+            <div>
+              <div class="choice-title">Private Label &amp; Export</div>
+              <div class="choice-desc">Turnkey export-ready supplements for domestic &amp; global distribution.</div>
+            </div>
+            <span class="choice-check">✓</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 02: PRODUCT DETAILS SELECTION -->
+      <div class="wizard-step" data-step="2" style="display:none;">
+        <div class="step-eyebrow">STEP 02 · PRODUCT SELECTION</div>
+        <h3 style="font-size:1.7rem; margin-bottom:12px;">Which products do you want to manufacture?</h3>
+        <div class="selected-pill" id="step2Counter">0 selected</div>
+        <p class="lead" style="font-size:0.94rem;">Select one or more dosage product lines below.</p>
+
+        <div class="choice-grid">
+          {% for cat in product_categories %}
+          <button type="button" class="choice-card" data-group="products" data-value="{{ cat.name }}">
+            <div class="choice-icon">
+              {% if cat.slug == 'softgel' %}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="12" rx="5.5" ry="9" transform="rotate(30 12 12)"/>
+                <path d="M9.5 7.5c1.5 1 2.5 2.5 2.5 4.5"/>
+              </svg>
+              {% elif cat.slug == 'tablet' %}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9.5" cy="14.5" r="5.5"/>
+                <line x1="5.8" y1="10.8" x2="13.2" y2="18.2"/>
+                <rect x="13" y="4" width="6.5" height="10" rx="3.2" transform="rotate(25 16 9)"/>
+              </svg>
+              {% elif cat.slug == 'capsule' %}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="7.5" y="3.5" width="9" height="17" rx="4.5" transform="rotate(42 12 12)"/>
+                <line x1="8.8" y1="8.8" x2="15.2" y2="15.2"/>
+              </svg>
+              {% elif cat.slug == 'gummies' %}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 17h14l-1.5-8.5A3 3 0 0 0 14.5 6h-5a3 3 0 0 0-3 2.5L5 17Z"/>
+                <line x1="9.5" y1="6.5" x2="9" y2="17"/>
+                <line x1="14.5" y1="6.5" x2="15" y2="17"/>
+                <path d="M4 19.5h16"/>
+              </svg>
+              {% elif cat.slug == 'syrup' %}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 3h6v3l2.5 3v10a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V9L9 6V3Z"/>
+                <line x1="6.5" y1="13" x2="17.5" y2="13"/>
+                <line x1="8.5" y1="6" x2="15.5" y2="6"/>
+              </svg>
+              {% elif cat.slug == 'powder' %}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 18c2.2-4 5-6 8-6s5.8 2 8 6H4Z"/>
+                <path d="M13 8l6-3"/>
+                <path d="M8 7h5v3.5a2.5 2.5 0 0 1-5 0V7Z"/>
+              </svg>
+              {% elif cat.slug == 'effervescent' %}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 4h12l-1.5 16h-9L6 4Z"/>
+                <path d="M7.5 10h9"/>
+                <ellipse cx="12" cy="17" rx="3" ry="1.2"/>
+                <circle cx="10.5" cy="13.5" r="0.8" fill="currentColor"/>
+                <circle cx="13.5" cy="12" r="0.8" fill="currentColor"/>
+                <circle cx="12" cy="7" r="0.8" fill="currentColor"/>
+              </svg>
+              {% elif cat.slug == 'sachet' %}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="3.5" width="12" height="17" rx="2"/>
+                <path d="M6 7.5h12"/>
+                <path d="M9 12.5h6"/>
+                <path d="M9 15.5h4"/>
+              </svg>
+              {% elif cat.slug == 'liquid-fill' %}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3.5C12 3.5 6.5 10 6.5 14a5.5 5.5 0 0 0 11 0c0-4-5.5-10.5-5.5-10.5Z"/>
+                <path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>
+              </svg>
+              {% elif cat.slug == 'spray' %}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="7" y="9" width="8" height="11.5" rx="2"/>
+                <path d="M9.5 9V5.5h3V9"/>
+                <path d="M15 6.5h4"/>
+                <path d="M18 4.5l2-1M18 8.5l2 1"/>
+              </svg>
+              {% elif cat.slug == 'external' %}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 4h10l-1.8 13H8.8L7 4Z"/>
+                <rect x="9.5" y="17" width="5" height="3.5" rx="1"/>
+                <line x1="8" y1="8.5" x2="16" y2="8.5"/>
+              </svg>
+              {% else %}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>
+              </svg>
+              {% endif %}
+            </div>
+            <div>
+              <div class="choice-title">{{ cat.name }}</div>
+              <div class="choice-desc">Flexible Qty (Negotiable) · {{ cat.packaging[:48] }}...</div>
+            </div>
+            <span class="choice-check">✓</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- STEP 03: BATCH VOLUME & PACKAGING -->
+      <div class="wizard-step" data-step="3" style="display:none;">
+        <div class="step-eyebrow">STEP 03 · VOLUME &amp; PACKAGING</div>
+        <h3 style="font-size:1.7rem; margin-bottom:12px;">What batch size &amp; packaging do you prefer?</h3>
+        <div class="selected-pill" id="step3Counter">0 selected</div>
+        <p class="lead" style="font-size:0.94rem;">Choose your packaging format and target order scale.</p>
+
+        <div class="choice-grid" style="margin-bottom:16px;">
+          <button type="button" class="choice-card" data-group="packaging" data-value="Alu-Alu / Alu-PVC Blisters">
+            <div class="choice-icon">🔲</div>
+            <div>
+              <div class="choice-title">Alu-Alu / Blister Packs</div>
+              <div class="choice-desc">10×10 / 10×15 pharmaceutical blister cartons.</div>
+            </div>
+            <span class="choice-check">✓</span>
+          </button>
+          <button type="button" class="choice-card" data-group="packaging" data-value="HDPE / Amber Glass Bottles">
+            <div class="choice-icon">🧴</div>
+            <div>
+              <div class="choice-title">HDPE / Amber Bottles</div>
+              <div class="choice-desc">30s / 60s / 200ml tamper-evident bottles.</div>
+            </div>
+            <span class="choice-check">✓</span>
+          </button>
+          <button type="button" class="choice-card" data-group="packaging" data-value="20-Tab Effervescent Tubes">
+            <div class="choice-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="7" y="2.5" width="8" height="3.2" rx="1.2" fill="#32e0f0"/>
+                <rect x="7.6" y="5.7" width="6.8" height="15.3" rx="2" fill="#1b7f9e" stroke="#6ae6f2" stroke-width="1.2"/>
+                <rect x="7.6" y="9.5" width="6.8" height="5.5" fill="#f5b942"/>
+                <circle cx="17.8" cy="7.5" r="1.5" fill="#32e0f0"/>
+                <circle cx="19.5" cy="11.5" r="1.1" fill="#f5b942"/>
+                <circle cx="17.5" cy="15.5" r="1.3" fill="#6ae6f2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="choice-title">Moisture-Lock Tubes</div>
+              <div class="choice-desc">Desiccant-capped 20-tab effervescent tubes.</div>
+            </div>
+            <span class="choice-check">✓</span>
+          </button>
+          <button type="button" class="choice-card" data-group="packaging" data-value="Protein Tins / Foil Sachets">
+            <div class="choice-icon">🥫</div>
+            <div>
+              <div class="choice-title">Tins / Foil Sachets</div>
+              <div class="choice-desc">250g–2kg canisters &amp; single-serve stick packs.</div>
+            </div>
+            <span class="choice-check">✓</span>
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="wizBatchTier">Estimated Order Scale (Low / Trial Quantities Negotiable on WhatsApp &amp; Direct Contact)</label>
+          <select id="wizBatchTier">
+            <option value="Flexible / Small Trial Order (< 1,000 Units · Negotiable)">Flexible / Small Trial Order (&lt; 1,000 Units · Negotiable)</option>
+            <option value="Starter Batch (1,000 - 30,000 Units)">Starter Batch (1,000 – 30,000 Units)</option>
+            <option value="Growth Batch (50,000 - 250,000 Units)">Growth Batch (50,000 – 250,000 Units)</option>
+            <option value="Industrial Scale (500,000+ Units / 1+ Ton)">Industrial Scale (500,000+ Units / 1+ Ton)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- STEP 04: CONTACT DETAILS & SUBMIT -->
+      <div class="wizard-step" data-step="4" style="display:none;">
+        <div class="step-eyebrow">STEP 04 · YOUR CONTACT DETAILS</div>
+        <h3 style="font-size:1.7rem; margin-bottom:10px;">Where should we send your product quote?</h3>
+        <div class="sim-box" id="wizardSummaryBox" style="margin-bottom:16px; font-size:0.86rem;"></div>
+
+        <form id="inquiryForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="inqName">Full Name *</label>
+            <input id="inqName" name="name" type="text" placeholder="Dr. / Mr. / Ms. Name" required />
+          </div>
+          <div class="field">
+            <label for="inqCompany">Brand / Company *</label>
+            <input id="inqCompany" name="company" type="text" placeholder="Your Nutrition Brand" required />
+          </div>
+          <div class="field">
+            <label for="inqEmail">Business Email *</label>
+            <input id="inqEmail" name="email" type="email" placeholder="name@company.com" required />
+          </div>
+          <div class="field">
+            <label for="inqPhone">Phone / WhatsApp (10 Digits) *</label>
+            <input id="inqPhone"
+                   name="phone"
+                   type="tel"
+                   inputmode="numeric"
+                   maxlength="10"
+                   minlength="10"
+                   pattern="[0-9]{10}"
+                   autocomplete="tel-national"
+                   title="Enter a valid 10-digit phone number (digits 0-9 only)"
+                   placeholder="10-digit mobile number"
+                   required />
+          </div>
+          <div class="field full">
+            <label for="inqMessage">Additional Product Notes (optional)</label>
+            <textarea id="inqMessage" name="message" rows="3" placeholder="Mention target ingredients, flavors, or delivery timeline..."></textarea>
+          </div>
+          <div class="field full" style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">
+              Submit Inquiry →
+            </button>
+            <button type="button" id="wizardWhatsappBtn" data-wa-phone="{{ company.phone_raw }}" class="btn btn-whatsapp" style="flex:1;">
+              Order Directly on WhatsApp →
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Red Validation Error Banner -->
+      <div class="wizard-error-banner" id="wizardErrorBanner" role="alert">
+        <span id="wizardErrorText">⚠ Please select at least one option before proceeding.</span>
+        <button type="button" class="btn btn-sm" id="wizardErrorOkBtn" style="background:var(--danger); color:#fff; padding:5px 12px;">OK</button>
+      </div>
+
+      <!-- Wizard Footer Navigation -->
+      <div class="wizard-nav">
+        <button type="button" class="btn btn-outline btn-sm" id="wizPrevBtn" style="visibility:hidden;">← Previous</button>
+        <span style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-muted);" id="wizStepIndicator">Step 1 of 4</span>
+        <button type="button" class="btn btn-primary btn-sm" id="wizNextBtn">Next Step →</button>
+      </div>
+    </div>
+
+    <!-- Compact Interactive Google Maps Location Card (Right Column Below Wizard) -->
+    <div class="glass-card map-showcase-card">
+      <div class="map-card-header">
+        <div>
+          <h4 style="font-size:1.05rem; margin-bottom:2px;">Find Us on <span class="text-gradient">Google Maps</span></h4>
+          <p id="mapSelectedAddress" style="font-size:0.8rem; color:var(--text-secondary);">
+            {{ company.factory_address }}
+          </p>
+        </div>
+
+        <div class="map-loc-pills" role="tablist" aria-label="TakshAyu Locations">
+          <button type="button"
+                  class="pill-btn map-loc-btn active"
+                  style="padding:5px 11px; font-size:0.76rem;"
+                  data-loc-label="Manufacturing Facility"
+                  data-loc-query="Sahitya Industrial Estate, Bakrol Bujrang Road, Ahmedabad 382433, Gujarat"
+                  data-loc-addr="{{ company.factory_address }}">
+            Manufacturing Plant
+          </button>
+          <button type="button"
+                  class="pill-btn map-loc-btn"
+                  style="padding:5px 11px; font-size:0.76rem;"
+                  data-loc-label="Corporate Office"
+                  data-loc-query="Swati Trinity, Applewoods, Shantipura Circle, Ahmedabad 380058, Gujarat"
+                  data-loc-addr="{{ company.office_address }}">
+            Corporate Office
+          </button>
+        </div>
+      </div>
+
+      <div class="map-frame-wrap">
+        <a id="mapFloatOpenLink"
+           href="https://www.google.com/maps/search/?api=1&query={{ 'Sahitya Industrial Estate, Bakrol Bujrang Road, Ahmedabad 382433, Gujarat' | urlencode }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="map-open-chip">
+          Open in Maps ↗
+        </a>
+        <iframe
+          id="takshayuGoogleMap"
+          title="TakshAyu Healthcare Location Map"
+          src="https://maps.google.com/maps?q={{ 'Sahitya Industrial Estate, Bakrol Bujrang Road, Ahmedabad 382433, Gujarat' | urlencode }}&t=&z=14&ie=UTF8&iwloc=&output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen></iframe>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,850 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Command Center — {{ company.name }}{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:32px;">
+  <div class="container admin-shell">
+    <!-- LEFT VERTICAL SIDEBAR -->
+    <aside class="glass-card admin-sidebar" aria-label="Admin Vertical Navigation">
+      <div class="admin-profile-box">
+        <div class="eyebrow" style="margin-bottom:8px;">ADMIN PANEL</div>
+        <h3 style="font-size:1.15rem; margin-bottom:2px;">{{ company.brand_first }}{{ company.brand_second }} Control</h3>
+        <p style="font-size:0.82rem; color:var(--text-secondary);">Signed in as <strong>{{ admin_user }}</strong></p>
+      </div>
+
+      <nav class="admin-nav">
+        <button type="button" class="admin-nav-btn active" data-admin-tab="overview">
+          <span class="admin-nav-left">📊 Overview</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="inquiries">
+          <span class="admin-nav-left">💬 B2B Inquiries</span>
+          <span class="admin-count-pill">{{ inquiries | length }}</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="quotes">
+          <span class="admin-nav-left">🧪 Lab Quotes</span>
+          <span class="admin-count-pill">{{ stats.total_quotes }}</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="products">
+          <span class="admin-nav-left">💊 Products List</span>
+          <span class="admin-count-pill">{{ product_categories | length }}</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="add-product">
+          <span class="admin-nav-left">➕ Add Product</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="edit-product">
+          <span class="admin-nav-left">✏️ Edit Product</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="brochure">
+          <span class="admin-nav-left">📄 Brochure PDF</span>
+          <span class="admin-count-pill">{{ catalogs | length }}</span>
+        </button>
+
+        <div style="font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.12em; color:var(--text-muted); padding:10px 8px 4px; text-transform:uppercase; border-top:1px solid var(--border-subtle); margin-top:6px;">
+          Site Customization
+        </div>
+
+        <button type="button" class="admin-nav-btn" data-admin-tab="site-brand">
+          <span class="admin-nav-left">🎨 Brand &amp; Contact</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="capacity">
+          <span class="admin-nav-left">⚙️ Plant Capacity</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="ethos-pipeline">
+          <span class="admin-nav-left">🧩 Ethos &amp; Pipeline</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="certificates">
+          <span class="admin-nav-left">🏅 Certificates</span>
+          <span class="admin-count-pill">{{ company.certifications | length }}</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="security">
+          <span class="admin-nav-left">🔐 Admin Password</span>
+        </button>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline btn-sm" style="width:100%;">← View Live Website</a>
+        <a href="{{ url_for('admin.logout') }}" class="btn btn-sm" style="width:100%; border:1px solid var(--danger); color:var(--danger); background:transparent;">Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN WORKSPACE -->
+    <div class="admin-main">
+      <!-- PANEL 1: OVERVIEW -->
+      <div class="admin-panel active" id="panel-overview">
+        <div class="glass-card" style="padding:24px; margin-bottom:20px;">
+          <div class="eyebrow">TAKSHAYU BUSINESS OPERATIONS</div>
+          <h2 style="margin-bottom:6px;">Business <span class="text-gradient">Leads, Orders &amp; Products</span></h2>
+          <p class="lead" style="font-size:0.94rem;">
+            Review incoming B2B inquiries, Formulation Lab quotes, and product lines immediately from your operations hub.
+          </p>
+        </div>
+
+        <div class="products-grid" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom:20px;">
+          <div class="glass-card" style="padding:20px;">
+            <span class="badge badge-gold">B2B INQUIRIES</span>
+            <div class="cap-rate">{{ stats.new_inquiries }}</div>
+            <div class="cap-unit">NEW LEADS ({{ inquiries | length }} TOTAL)</div>
+          </div>
+          <div class="glass-card" style="padding:20px;">
+            <span class="badge">LAB QUOTES</span>
+            <div class="cap-rate">{{ stats.total_quotes }}</div>
+            <div class="cap-unit">{{ stats.pending_quotes }} PENDING REVIEW</div>
+          </div>
+          <div class="glass-card" style="padding:20px;">
+            <span class="badge">PRODUCT LINES</span>
+            <div class="cap-rate">{{ stats.total_categories }}</div>
+            <div class="cap-unit">ACTIVE PRODUCTS</div>
+          </div>
+          <div class="glass-card" style="padding:20px;">
+            <span class="badge badge-gold">CERTIFICATES</span>
+            <div class="cap-rate">{{ company.certifications | length }}</div>
+            <div class="cap-unit">VERIFIED SEALS</div>
+          </div>
+        </div>
+
+        <!-- Latest B2B Inquiries right on Overview -->
+        <div class="glass-card" style="padding:24px; margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3>Recent B2B Inquiries</h3>
+            <button type="button" class="btn btn-primary btn-sm" data-admin-jump="inquiries">Manage All Inquiries →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Client</th><th>Interest &amp; Products</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+              <tbody>
+                {% for inq in inquiries[:5] %}
+                <tr data-inq-row="{{ inq._id }}">
+                  <td>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <strong>{{ inq.name }}</strong>
+                      <span class="inq-company-chip">{{ inq.company or 'Direct' }}</span>
+                    </div>
+                    <span style="font-size:0.8rem; color:var(--text-muted);">{{ inq.email }}{% if inq.phone %} · {{ inq.phone }}{% endif %}</span>
+                  </td>
+                  <td>
+                    <div class="inq-pill-row">
+                      {% if inq.selected_products %}
+                        {% for prod in inq.selected_products[:2] %}
+                        <span class="inq-tag inq-tag-product">{{ prod }}</span>
+                        {% endfor %}
+                        {% if inq.selected_products | length > 2 %}
+                        <span class="inq-tag">+{{ (inq.selected_products | length) - 2 }} more</span>
+                        {% endif %}
+                      {% else %}
+                        <span class="inq-tag">{{ inq.interest or 'Contract Manufacturing' }}</span>
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge" data-status="{{ 'Completed' if inq.status == 'Closed' else inq.status }}" data-inq-badge="{{ inq._id }}">
+                      <span class="status-dot"></span>
+                      <span class="status-text">{{ 'Completed' if inq.status == 'Closed' else inq.status }}</span>
+                    </span>
+                  </td>
+                  <td style="text-align:right; white-space:nowrap;">
+                    <div style="display:inline-flex; gap:6px; align-items:center;">
+                      <button type="button"
+                              class="btn btn-outline btn-sm view-inquiry-btn"
+                              data-inquiry="{{ inq | tojson | forceescape }}">
+                        View
+                      </button>
+                      <button type="button"
+                              class="btn btn-outline btn-sm delete-inquiry-btn"
+                              data-id="{{ inq._id }}"
+                              style="border-color:var(--danger); color:var(--danger);">
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" style="color:var(--text-muted);">No inquiries recorded yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card" style="padding:24px;">
+          <h3 style="margin-bottom:14px;">Quick Actions</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button type="button" class="btn btn-primary btn-sm" data-admin-jump="inquiries">View B2B Inquiries ({{ inquiries | length }})</button>
+            <button type="button" class="btn btn-outline btn-sm" data-admin-jump="quotes">Manage Lab Quotes ({{ stats.total_quotes }})</button>
+            <button type="button" class="btn btn-outline btn-sm" data-admin-jump="products">Manage Products</button>
+            <button type="button" class="btn btn-outline btn-sm" data-admin-jump="brochure">Upload Brochure PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: BRAND, HERO, FOUNDER, CONTACT & IMAGES -->
+      <div class="admin-panel" id="panel-site-brand">
+        <div class="glass-card" style="padding:26px;">
+          <h2 style="font-size:1.55rem; margin-bottom:6px;">Brand, Hero Slogan, Founder &amp; Contact</h2>
+          <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:18px;">
+            Changes update immediately across Overview, Capacity, Certificates, Contact, WhatsApp links, and the Footer.
+          </p>
+
+          <form id="adminGeneralSettingsForm" class="form-grid" enctype="multipart/form-data">
+            <div class="field">
+              <label for="sName">Full Company Name</label>
+              <input id="sName" name="name" type="text" value="{{ company.name }}" required />
+            </div>
+            <div class="field">
+              <label for="sFounder">Founder Name</label>
+              <input id="sFounder" name="founder" type="text" value="{{ company.founder }}" required />
+            </div>
+            <div class="field">
+              <label for="sBrand1">Logo Wordmark Part 1</label>
+              <input id="sBrand1" name="brand_first" type="text" value="{{ company.brand_first }}" required />
+            </div>
+            <div class="field">
+              <label for="sBrand2">Logo Wordmark Part 2 (Cyan)</label>
+              <input id="sBrand2" name="brand_second" type="text" value="{{ company.brand_second }}" required />
+            </div>
+            <div class="field">
+              <label for="sBrandSub">Logo Subtitle</label>
+              <input id="sBrandSub" name="brand_sub" type="text" value="{{ company.brand_sub }}" required />
+            </div>
+            <div class="field">
+              <label for="sExp">Years of Experience</label>
+              <input id="sExp" name="experience_years" type="text" value="{{ company.experience_years }}" />
+            </div>
+
+            <div class="field full">
+              <label for="sHeroEyebrow">Hero Top Eyebrow Text</label>
+              <input id="sHeroEyebrow" name="hero_eyebrow" type="text" value="{{ company.hero_eyebrow }}" />
+            </div>
+            <div class="field">
+              <label for="sTagPrefix">Hero Slogan (White Part)</label>
+              <input id="sTagPrefix" name="tagline_prefix" type="text" value="{{ company.tagline_prefix }}" />
+            </div>
+            <div class="field">
+              <label for="sTagHigh">Hero Slogan (Gradient Highlight)</label>
+              <input id="sTagHigh" name="tagline_highlight" type="text" value="{{ company.tagline_highlight }}" />
+            </div>
+            <div class="field full">
+              <label for="sSubTag">Hero Description</label>
+              <textarea id="sSubTag" name="sub_tagline" rows="2">{{ company.sub_tagline }}</textarea>
+            </div>
+            <div class="field full">
+              <label for="sQuote">Cleanroom Showcase Quote</label>
+              <input id="sQuote" name="quote" type="text" value="{{ company.quote }}" />
+            </div>
+
+            <div class="field">
+              <label for="sEmail">Business Email</label>
+              <input id="sEmail" name="email" type="email" value="{{ company.email }}" required />
+            </div>
+            <div class="field">
+              <label for="sPhone">Display Phone</label>
+              <input id="sPhone" name="phone" type="text" value="{{ company.phone }}" required />
+            </div>
+            <div class="field">
+              <label for="sPhoneRaw">WhatsApp Number (digits only, with country code)</label>
+              <input id="sPhoneRaw" name="phone_raw" type="text" value="{{ company.phone_raw }}" required />
+            </div>
+            <div class="field">
+              <label for="sLinkedin">LinkedIn Account URL</label>
+              <input id="sLinkedin" name="linkedin_url" type="url" value="{{ company.linkedin_url }}" placeholder="https://www.linkedin.com/..." />
+            </div>
+            <div class="field">
+              <label for="sFacebook">Facebook Account URL</label>
+              <input id="sFacebook" name="facebook_url" type="url" value="{{ company.facebook_url }}" placeholder="https://www.facebook.com/..." />
+            </div>
+            <div class="field">
+              <label for="sInstagram">Instagram Account URL</label>
+              <input id="sInstagram" name="instagram_url" type="url" value="{{ company.instagram_url }}" placeholder="https://www.instagram.com/..." />
+            </div>
+            <div class="field">
+              <label for="sFooterCopy">Footer Copyright Text</label>
+              <input id="sFooterCopy" name="footer_copyright" type="text" value="{{ company.footer_copyright }}" />
+            </div>
+            <div class="field full">
+              <label for="sFactory">Factory Address</label>
+              <input id="sFactory" name="factory_address" type="text" value="{{ company.factory_address }}" required />
+            </div>
+            <div class="field full">
+              <label for="sOffice">Corporate Office Address</label>
+              <input id="sOffice" name="office_address" type="text" value="{{ company.office_address }}" required />
+            </div>
+            <div class="field full">
+              <label for="sFooterComp">Footer Compliance Line</label>
+              <input id="sFooterComp" name="footer_compliance" type="text" value="{{ company.footer_compliance }}" />
+            </div>
+
+            <div class="field">
+              <label for="sHeroImg">Upload New Hero Image (optional)</label>
+              <input id="sHeroImg" name="hero_image_file" type="file" accept="image/*" />
+            </div>
+            <div class="field">
+              <label for="sCleanImg">Upload New Cleanroom Image (optional)</label>
+              <input id="sCleanImg" name="cleanroom_image_file" type="file" accept="image/*" />
+            </div>
+
+            <div class="field full">
+              <button type="submit" class="btn btn-primary">Save All Brand &amp; Contact Settings</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- PANEL 3: PLANT CAPACITY EDITOR -->
+      <div class="admin-panel" id="panel-capacity">
+        <div class="glass-card" style="padding:26px;">
+          <h2 style="font-size:1.55rem; margin-bottom:6px;">Plant Capacity &amp; Simulator Rates</h2>
+          <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:18px;">
+            Customize production line names, output numbers, and units. Both the Hero HUD and Capacity Simulator update automatically.
+          </p>
+          <form id="adminCapacityForm" style="display:grid; gap:16px;">
+            {% for cap in company.capacity %}
+            <div class="sim-box cap-edit-row" data-id="{{ cap.id }}" data-icon="{{ cap.icon }}">
+              <div class="field">
+                <label>Line Name</label>
+                <input type="text" class="cap-label-in" value="{{ cap.label }}" required />
+              </div>
+              <div class="field">
+                <label>Rate (Number)</label>
+                <input type="number" class="cap-rate-in" value="{{ cap.rate }}" min="1" required />
+              </div>
+              <div class="field">
+                <label>Unit Label</label>
+                <input type="text" class="cap-unit-in" value="{{ cap.unit }}" required />
+              </div>
+              <div class="field">
+                <label>Period</label>
+                <select class="cap-period-in">
+                  <option value="hour" {% if cap.period == 'hour' %}selected{% endif %}>Per Hour</option>
+                  <option value="day" {% if cap.period == 'day' %}selected{% endif %}>Per Day</option>
+                </select>
+              </div>
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">Save Plant Capacity Settings</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- PANEL 4: CORE ETHOS & 5-STEP PIPELINE EDITOR -->
+      <div class="admin-panel" id="panel-ethos-pipeline">
+        <div class="glass-card" style="padding:26px;">
+          <h2 style="font-size:1.55rem; margin-bottom:16px;">Core Ethos Pillars &amp; 5-Step Pipeline</h2>
+          <form id="adminContentForm" style="display:grid; gap:20px;">
+            <div>
+              <h3 style="font-size:1.1rem; margin-bottom:10px; color:var(--brand-cyan);">3 Core Ethos Cards</h3>
+              <div style="display:grid; gap:12px;">
+                {% for pil in company.pillars %}
+                <div class="sim-box pillar-edit-row">
+                  <input type="text" class="pil-num-in" value="{{ pil.num }}" placeholder="01 / R&D" />
+                  <input type="text" class="pil-title-in" value="{{ pil.title }}" placeholder="Title" />
+                  <input type="text" class="pil-desc-in" value="{{ pil.desc }}" placeholder="Description" />
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div>
+              <h3 style="font-size:1.1rem; margin-bottom:10px; color:var(--brand-cyan);">5-Step Turnkey Pipeline</h3>
+              <div style="display:grid; gap:12px;">
+                {% for st in company.pipeline %}
+                <div class="sim-box pipe-edit-row">
+                  <input type="text" class="pipe-stitle-in" value="{{ st.short_title }}" placeholder="Short Title" />
+                  <input type="text" class="pipe-ssub-in" value="{{ st.short_sub }}" placeholder="Short Subtitle" />
+                  <input type="text" class="pipe-badge-in" value="{{ st.badge }}" placeholder="Stage Badge" />
+                  <input type="text" class="pipe-title-in" value="{{ st.title }}" placeholder="Full Stage Title" />
+                  <input type="text" class="pipe-deliv-in" value="{{ st.deliverable }}" placeholder="Deliverable" />
+                  <input type="text" class="pipe-desc-in" value="{{ st.desc }}" placeholder="Stage Description" />
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Ethos &amp; Pipeline</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- PANEL 5: CERTIFICATES MANAGER -->
+      <div class="admin-panel" id="panel-certificates">
+        <div class="glass-card" style="padding:26px; margin-bottom:20px;">
+          <h2 style="font-size:1.55rem; margin-bottom:6px;">Add or Update Certificate</h2>
+          <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:16px;">
+            Enter an existing Code (e.g. <code>ISO 9001:2015</code>) to update it, or a new Code to add a new certificate to the live marquee.
+          </p>
+          <form id="adminCertForm" class="form-grid" enctype="multipart/form-data">
+            <div class="field">
+              <label for="certCode">Certificate Code *</label>
+              <input id="certCode" name="code" type="text" placeholder="e.g. HALAL or ISO 9001:2015" required />
+            </div>
+            <div class="field">
+              <label for="certNo">License / Certificate No.</label>
+              <input id="certNo" name="cert_no" type="text" placeholder="e.g. QMS/26M05173" />
+            </div>
+            <div class="field">
+              <label for="certLabel">Carousel Display Label</label>
+              <input id="certLabel" name="label" type="text" placeholder="e.g. HALAL Certified" />
+            </div>
+            <div class="field">
+              <label for="certTitle">Full Title *</label>
+              <input id="certTitle" name="title" type="text" placeholder="e.g. Quality Management System" required />
+            </div>
+            <div class="field">
+              <label for="certLogo">Upload Seal Logo (optional)</label>
+              <input id="certLogo" name="logo_file" type="file" accept="image/*" />
+            </div>
+            <div class="field">
+              <label for="certDoc">Upload Certificate PDF (optional)</label>
+              <input id="certDoc" name="doc_file" type="file" accept="application/pdf,.pdf" />
+            </div>
+            <div class="field full">
+              <label for="certDesc">Description</label>
+              <input id="certDesc" name="desc" type="text" placeholder="Scope of certification..." />
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary">Save Certificate</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="glass-card" style="padding:26px;">
+          <h3 style="margin-bottom:14px;">Active Certificates ({{ company.certifications | length }})</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seal</th><th>Code</th><th>Label</th><th>Title</th><th>Document</th><th style="text-align:right;">Action</th></tr></thead>
+              <tbody>
+                {% for cert in company.certifications %}
+                <tr id="cert-admin-row-{{ cert.code | replace(':', '-') | replace(' ', '-') }}">
+                  <td><img src="{{ cert.logo }}" alt="{{ cert.code }}" style="width:42px; height:42px;" /></td>
+                  <td>
+                    <strong>{{ cert.code }}</strong>
+                    {% if cert.cert_no %}<br /><span style="font-size:0.74rem; color:var(--text-muted);">{{ cert.cert_no }}</span>{% endif %}
+                  </td>
+                  <td>{{ cert.label }}</td>
+                  <td>{{ cert.title }}</td>
+                  <td style="white-space:nowrap;">
+                    {% if cert.doc_url %}
+                    <a href="{{ cert.doc_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">PDF ↗</a>
+                    {% else %}
+                    <span style="font-size:0.78rem; color:var(--text-muted);">-</span>
+                    {% endif %}
+                  </td>
+                  <td style="text-align:right; white-space:nowrap;">
+                    <div class="table-actions">
+                      <button type="button" class="btn btn-outline btn-sm fill-cert-btn" data-cert="{{ cert | tojson | forceescape }}">Edit</button>
+                      <button type="button" class="btn btn-outline btn-sm btn-danger-outline delete-cert-btn" data-code="{{ cert.code }}">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 6: ACTIVE PRODUCTS LIST -->
+      <div class="admin-panel" id="panel-products">
+        <div class="glass-card" style="padding:26px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+            <h2 style="font-size:1.55rem;">Active Products ({{ product_categories | length }})</h2>
+            <button type="button" class="btn btn-primary btn-sm" data-admin-jump="add-product">+ Add Product</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Product</th>
+                  <th>Series Title</th>
+                  <th>Packaging</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for cat in product_categories %}
+                <tr id="cat-row-{{ cat._id }}">
+                  <td>
+                    <img src="{{ cat.image_url }}" alt="{{ cat.name }}" style="width:56px; height:40px; object-fit:cover; border-radius:6px;" />
+                  </td>
+                  <td><span class="cat-pill-tag">{{ cat.name }}</span></td>
+                  <td><strong>{{ cat.series_title }}</strong></td>
+                  <td style="max-width:240px; font-size:0.84rem; color:var(--text-secondary);">{{ cat.packaging }}</td>
+                  <td style="text-align:right; white-space:nowrap;">
+                    <div class="table-actions">
+                      <button type="button" class="btn btn-outline btn-sm edit-product-row-btn" data-product="{{ cat | tojson | forceescape }}">Edit</button>
+                      <button type="button" class="btn btn-outline btn-sm btn-danger-outline delete-cat-btn" data-id="{{ cat._id }}">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 7: ADD NEW PRODUCT -->
+      <div class="admin-panel" id="panel-add-product">
+        <div class="glass-card" style="padding:26px;">
+          <h2 style="font-size:1.55rem; margin-bottom:16px;">+ Add New Product with Photo</h2>
+          <form id="adminAddCategoryForm" class="form-grid" enctype="multipart/form-data">
+            <div class="field">
+              <label for="cName">Product Category Name *</label>
+              <input id="cName" name="name" type="text" placeholder="e.g. Softgel Capsules, Tablets, Gummies" required />
+            </div>
+            <div class="field">
+              <label for="cSeries">Series Title *</label>
+              <input id="cSeries" name="series_title" type="text" placeholder="e.g. Custom Softgel Capsule Formulation" required />
+            </div>
+            <div class="field">
+              <label for="cPhotoAdd">Upload Product Photo (JPG, PNG, WEBP)</label>
+              <input id="cPhotoAdd" name="photo" type="file" accept="image/*" />
+            </div>
+            <div class="field">
+              <label for="cMoq">Order Quantity Policy</label>
+              <input id="cMoq" name="moq" type="text" value="Flexible (Negotiable via WhatsApp / Contact)" />
+            </div>
+            <div class="field full">
+              <label for="cPackaging">Packaging Details</label>
+              <input id="cPackaging" name="packaging" type="text" placeholder="e.g. Alu-PVC / Alu-Alu Blister Packs (10s / 15s) or HDPE Bottles" />
+            </div>
+            <div class="field full">
+              <label for="cDescAdd">Manufacturing Description</label>
+              <textarea id="cDescAdd" name="description" rows="2" placeholder="Precision manufacturing overview..."></textarea>
+            </div>
+            <div class="field">
+              <label for="cFormats">Available Formats &amp; Sizes</label>
+              <input id="cFormats" name="formats" type="text" placeholder="e.g. Size 00, 0, 1, 2 · HPMC & Gelatin" />
+            </div>
+            <div class="field">
+              <label for="cApps">Key Applications</label>
+              <input id="cApps" name="applications" type="text" placeholder="e.g. Omega-3, Vitamin D3, Multivitamins" />
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary">Save Product</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- PANEL 8: FULL PRODUCT EDITOR -->
+      <div class="admin-panel" id="panel-edit-product">
+        <div class="glass-card" style="padding:26px;">
+          <h2 style="font-size:1.55rem; margin-bottom:6px;">Edit Every Detail of Any Product</h2>
+          <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:16px;">
+            Choose any product below (or click <strong>Edit</strong> in Products List) to update its name, title, photo, packaging, MOQ, capacity, formats, or applications.
+          </p>
+          <form id="adminEditProductForm" class="form-grid" enctype="multipart/form-data">
+            <div class="field full">
+              <label for="eSlug">Select Product Line</label>
+              <select id="eSlug" name="slug">
+                {% for cat in product_categories %}
+                <option value="{{ cat.slug }}" data-product="{{ cat | tojson | forceescape }}">{{ cat.name }} — {{ cat.series_title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="eName">Product Name</label>
+              <input id="eName" name="name" type="text" required />
+            </div>
+            <div class="field">
+              <label for="eSeries">Series Title</label>
+              <input id="eSeries" name="series_title" type="text" required />
+            </div>
+            <div class="field">
+              <label for="ePhoto">Upload New Photo (optional)</label>
+              <input id="ePhoto" name="photo" type="file" accept="image/*" />
+            </div>
+            <div class="field">
+              <label for="eMoq">Order Quantity Policy</label>
+              <input id="eMoq" name="moq" type="text" />
+            </div>
+            <div class="field">
+              <label for="eCap">Plant Line Capacity</label>
+              <input id="eCap" name="capacity_text" type="text" />
+            </div>
+            <div class="field">
+              <label for="eLead">Estimated Lead Days</label>
+              <input id="eLead" name="lead_days" type="number" min="1" />
+            </div>
+            <div class="field full">
+              <label for="ePack">Packaging Details</label>
+              <input id="ePack" name="packaging" type="text" />
+            </div>
+            <div class="field full">
+              <label for="eFormats">Available Formats &amp; Sizes</label>
+              <input id="eFormats" name="formats" type="text" />
+            </div>
+            <div class="field full">
+              <label for="eApps">Key Applications</label>
+              <input id="eApps" name="applications" type="text" />
+            </div>
+            <div class="field full">
+              <label for="eDesc">Description</label>
+              <textarea id="eDesc" name="description" rows="3"></textarea>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary">Save All Product Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- PANEL 9: BROCHURE PDF -->
+      <div class="admin-panel" id="panel-brochure">
+        <div class="glass-card" id="catalog-upload" style="padding:26px;">
+          <span class="badge badge-gold" style="margin-bottom:10px;">DOWNLOAD CATALOG BUTTON FILE</span>
+          <h2 style="font-size:1.55rem; margin-bottom:8px;">Upload Company Brochure PDF</h2>
+          <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:18px;">
+            Upload your official PDF brochure here. Visitors clicking <strong>Catalog</strong> / <strong>Download Brochure Catalog</strong> will immediately download this file.
+          </p>
+          <form id="adminCatalogUploadForm" class="form-grid" enctype="multipart/form-data">
+            <div class="field">
+              <label for="catTitle">Brochure Title</label>
+              <input id="catTitle" name="title" type="text" value="TakshAyu Healthcare Company Brochure" required />
+            </div>
+            <div class="field">
+              <label for="catVersion">Edition</label>
+              <input id="catVersion" name="version" type="text" value="2026 Edition" />
+            </div>
+            <div class="field full">
+              <label for="catPdf">Choose Brochure PDF *</label>
+              <input id="catPdf" name="catalog_pdf" type="file" accept="application/pdf,.pdf" required />
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary">Upload Brochure PDF</button>
+            </div>
+          </form>
+          {% if catalogs %}
+          <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-subtle);">
+            <h4 style="margin-bottom:10px;">Uploaded Brochure Files</h4>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Brochure</th><th>File</th><th>Size</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  {% for c in catalogs %}
+                  <tr id="catdoc-row-{{ c._id }}">
+                    <td><strong>{{ c.title }}</strong> ({{ c.version }})</td>
+                    <td>{{ c.original_filename }}</td>
+                    <td>{{ c.size_kb }} KB</td>
+                    <td>{% if c.is_active %}<span class="badge">Active Download</span>{% else %}Archived{% endif %}</td>
+                    <td><button type="button" class="btn btn-outline btn-sm delete-catdoc-btn" data-id="{{ c._id }}" style="border-color:var(--danger); color:var(--danger);">Delete</button></td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- PANEL 10: LAB QUOTES -->
+      <div class="admin-panel" id="panel-quotes">
+        <div class="glass-card" style="padding:26px;">
+          <h2 style="font-size:1.55rem; margin-bottom:16px;">Formulation Lab Quotes ({{ quotes | length }})</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Ref ID</th><th>Company / Contact</th><th>Product</th><th>Batch</th><th>Date &amp; Time</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {% for q in quotes %}
+                <tr>
+                  <td><code style="color:var(--brand-neon);">{{ q.reference_id }}</code></td>
+                  <td>
+                    <strong>{{ q.company_name }}</strong><br />
+                    <span style="font-size:0.8rem; color:var(--text-muted);">{{ q.contact_name }} · {{ q.email }}{% if q.phone %} · {{ q.phone }}{% endif %}</span>
+                  </td>
+                  <td>{{ q.dosage_form }}<br /><span style="font-size:0.8rem; color:var(--text-muted);">{{ q.target_category }}</span></td>
+                  <td>{{ "{:,}".format(q.batch_size) }} {{ q.batch_unit }}</td>
+                  <td style="white-space:nowrap;">
+                    <div class="dt-local" data-utc-dt="{{ q.created_at or '' }}">
+                      <strong style="font-size:0.84rem;">{{ q.created_date_display }}</strong><br />
+                      <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">{{ q.created_time_display }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="status-pill-wrap" data-status="{{ q.status }}">
+                      <span class="status-dot"></span>
+                      <select class="quote-status-select status-pill-select" data-id="{{ q._id }}">
+                        {% for st in ["Pending Review", "R&D Feasibility", "Sample Production", "Approved", "Completed"] %}
+                        <option value="{{ st }}" {% if q.status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 11: B2B INQUIRIES -->
+      <div class="admin-panel" id="panel-inquiries">
+        <div class="glass-card" style="padding:26px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <div>
+              <h2 style="font-size:1.55rem; margin-bottom:2px;">B2B Contact Inquiries (<span id="inquiriesTotalCount">{{ inquiries | length }}</span>)</h2>
+              <p style="font-size:0.84rem; color:var(--text-secondary);">Click <strong>View</strong> on any inquiry to inspect selected services, products, packaging, batch size, and client notes.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Contact</th><th>Interest &amp; Products</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+              <tbody>
+                {% for inq in inquiries %}
+                <tr id="inq-row-{{ inq._id }}" data-inq-row="{{ inq._id }}">
+                  <td>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <strong>{{ inq.name }}</strong>
+                      <span class="inq-company-chip">{{ inq.company or 'Direct' }}</span>
+                    </div>
+                    <div style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;">
+                      {{ inq.email }}{% if inq.phone %} · {{ inq.phone }}{% endif %}
+                    </div>
+                  </td>
+                  <td>
+                    <div style="font-size:0.84rem; font-weight:600; color:var(--text-primary); margin-bottom:6px;">
+                      {{ inq.interest or 'Contract Manufacturing' }}
+                    </div>
+                    <div class="inq-pill-row">
+                      {% if inq.selected_products %}
+                        {% for prod in inq.selected_products[:3] %}
+                        <span class="inq-tag inq-tag-product">{{ prod }}</span>
+                        {% endfor %}
+                        {% if inq.selected_products | length > 3 %}
+                        <span class="inq-tag">+{{ (inq.selected_products | length) - 3 }} more</span>
+                        {% endif %}
+                      {% endif %}
+                      {% if inq.notes %}
+                        <span class="inq-tag inq-tag-note">📝 Notes</span>
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td>
+                    {% set disp_status = 'Completed' if inq.status == 'Closed' else inq.status %}
+                    <div class="status-pill-wrap" data-status="{{ disp_status }}" data-inq-wrap="{{ inq._id }}">
+                      <span class="status-dot"></span>
+                      <select class="inquiry-status-select status-pill-select" data-id="{{ inq._id }}">
+                        {% for st in ["New", "Reviewed", "Quoted", "Completed"] %}
+                        <option value="{{ st }}" {% if disp_status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                  </td>
+                  <td style="text-align:right; white-space:nowrap;">
+                    <div style="display:inline-flex; gap:6px; align-items:center;">
+                      <button type="button"
+                              class="btn btn-primary btn-sm view-inquiry-btn"
+                              data-inquiry="{{ inq | tojson | forceescape }}">
+                        View
+                      </button>
+                      <button type="button"
+                              class="btn btn-outline btn-sm delete-inquiry-btn"
+                              data-id="{{ inq._id }}"
+                              style="border-color:var(--danger); color:var(--danger);">
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" style="color:var(--text-muted);">No inquiries recorded yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 12: ADMIN PASSWORD -->
+      <div class="admin-panel" id="panel-security">
+        <div class="glass-card" style="padding:26px; max-width:520px;">
+          <h2 style="font-size:1.55rem; margin-bottom:6px;">Change Admin Password</h2>
+          <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:18px;">
+            Update your login password for <strong>{{ admin_user }}</strong>.
+          </p>
+          <form id="adminPasswordForm" class="form-grid" style="grid-template-columns:1fr;">
+            <div class="field">
+              <label for="curPw">Current Password *</label>
+              <input id="curPw" name="current_password" type="password" required />
+            </div>
+            <div class="field">
+              <label for="newPw">New Password (min 6 chars) *</label>
+              <input id="newPw" name="new_password" type="password" minlength="6" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Update Admin Password</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block modals %}
+<!-- Inquiry Details Modal (rendered at body level above navbar) -->
+<div class="modal-backdrop" id="inquiryViewModal" role="dialog" aria-modal="true" aria-labelledby="inqModalName">
+  <div class="glass-card modal-box inq-modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+          <span class="status-badge" id="inqModalStatusBadge" data-status="New">
+            <span class="status-dot"></span>
+            <span class="status-text" id="inqModalStatusText">New</span>
+          </span>
+          <span class="inq-company-chip" id="inqModalCompany">Direct</span>
+          <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--text-muted);" id="inqModalDate"></span>
+        </div>
+        <h3 id="inqModalName" style="font-size:1.2rem; line-height:1.2;">Client Inquiry Details</h3>
+      </div>
+      <button type="button" class="icon-btn" id="closeInqModalBtn" aria-label="Close" style="width:34px; height:34px;">✕</button>
+    </div>
+
+    <div class="inq-modal-grid">
+      <div class="inq-detail-box">
+        <div class="inq-detail-label">CONTACT INFORMATION</div>
+        <div id="inqModalContact" class="inq-detail-body">-</div>
+      </div>
+      <div class="inq-detail-box">
+        <div class="inq-detail-label">MANUFACTURING SERVICE(S)</div>
+        <div id="inqModalServices" class="inq-pill-row" style="margin-top:4px;">-</div>
+      </div>
+      <div class="inq-detail-box">
+        <div class="inq-detail-label">SELECTED PRODUCTS</div>
+        <div id="inqModalProducts" class="inq-pill-row" style="margin-top:4px;">-</div>
+      </div>
+      <div class="inq-detail-box">
+        <div class="inq-detail-label">PACKAGING &amp; ORDER SCALE</div>
+        <div id="inqModalPackaging" class="inq-detail-body">-</div>
+      </div>
+      <div class="inq-detail-box" style="grid-column:1 / -1;">
+        <div class="inq-detail-label">ADDITIONAL PRODUCT NOTES</div>
+        <div id="inqModalNotes" class="inq-detail-body" style="white-space:pre-wrap; max-height:76px; overflow-y:auto;">-</div>
+      </div>
+    </div>
+
+    <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-subtle);">
+      <div class="inq-detail-label" style="margin-bottom:6px;">UPDATE STATUS</div>
+      <div class="modal-status-pills" id="inqModalStatusPills">
+        {% for st in ["New", "Reviewed", "Quoted", "Completed"] %}
+        <button type="button" class="modal-status-btn" data-status-option="{{ st }}">
+          <span class="status-dot"></span> {{ st }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle);">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a id="inqModalWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">Reply on WhatsApp →</a>
+        <a id="inqModalEmailBtn" href="#" class="btn btn-outline btn-sm">Send Email</a>
+      </div>
+      <button type="button" id="inqModalDeleteBtn" class="btn btn-outline btn-sm" style="border-color:var(--danger); color:var(--danger);">Delete Inquiry</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
